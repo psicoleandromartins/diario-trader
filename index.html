@@ -332,7 +332,7 @@ h1,h2,.big,#timer,.kpi b,#overlay q{font-family:Fraunces,Georgia,serif;font-weig
 {
 /* Supabase: troque COLE_AQUI_A_CHAVE_ANON pela chave anon (public) do projeto, mantendo as aspas. Sem a chave, o site fica em modo local, sem login. */
 const CONFIG={supabaseUrl:'https://kezqdodbsbiezixbmstk.supabase.co',
-supabaseAnonKey:'COLE_AQUI_A_CHAVE_ANON'};
+supabaseAnonKey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtlenFkb2Ric2JpZXppeGJtc3RrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MzE1NTUsImV4cCI6MjExMzAwNzU1NX0.OaRRIczewY8X5a4FMef2T1DF4Fzn4e_yTiP1e-sBf8U'};
 const cloud=!!(CONFIG.supabaseUrl&&CONFIG.supabaseAnonKey&&CONFIG.supabaseAnonKey!=='COLE_AQUI_A_CHAVE_ANON');
 let sb=null,uid=null,role=null,ro=false,patients=[],pendingPush=false,pushT=null,auMode='login';
 const KEY='diarioTrader.v1',PKEY='diarioTrader.pausa';
