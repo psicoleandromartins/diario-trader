@@ -148,8 +148,9 @@ body:not(.ro) #sessCard{display:none!important}
 .robar{background:var(--soft);border-bottom:1px solid var(--line);font-size:14px}
 .robar .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
 .robar select{width:auto;min-height:40px;padding:6px 10px}
-#setForm,#bkCard{display:none!important}
-.ro #opForm,.ro #ciCard,.ro #pauseBtn,.ro [data-del],.ro #setForm,.ro #bkCard,.ro #wipeCard,.ro #welcome,.ro #demoRow,.ro #lossNote{display:none!important}
+#setForm,body:not(.ro) #bkCard{display:none!important}
+.ro #restoreBox{display:none!important}
+.ro #opForm,.ro #ciCard,.ro #pauseBtn,.ro [data-del],.ro #setForm,.ro #wipeCard,.ro #welcome,.ro #demoRow,.ro #lossNote{display:none!important}
 h1,h2,.big,#timer,.kpi b,#overlay q{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
 @media(min-width:720px){.glass svg{width:150px;height:180px}.top h1{font-size:34px}}
 </style>
@@ -281,11 +282,13 @@ h1,h2,.big,#timer,.kpi b,#overlay q{font-family:Fraunces,Georgia,serif;font-weig
   <h2>Backup dos registros</h2>
   <p class="hint" id="bkHint">Seus registros ficam só neste aparelho e neste navegador. Faça uma cópia de vez em quando, e use ela para passar os dados para outro aparelho.</p>
   <div class="row"><button class="btn grow" type="button" id="expDl">Baixar backup</button><button class="btn ghost grow" type="button" id="expCopy">Copiar backup</button></div>
+  <div id="restoreBox">
   <h3>Restaurar um backup</h3>
   <input type="file" id="impFile" accept=".json,application/json">
   <textarea id="impText" style="margin-top:10px" placeholder="Ou cole aqui o texto do backup"></textarea>
   <div class="row"><button class="btn ghost grow" type="button" id="impBtn">Restaurar</button></div>
   <div class="note warn" id="impConfirm" hidden>Restaurar substitui os registros atuais deste aparelho. <button class="link" type="button" id="impYes">Sim, substituir</button></div>
+  </div>
  </div>
  <div class="card" id="wipeCard">
   <h2>Apagar registros</h2>
@@ -577,7 +580,7 @@ async function afterLogin(){const{data:{user}}=await sb.auth.getUser();if(!user)
  const{data:pf,error}=await sb.from('perfis').select('papel,nome').eq('user_id',uid).maybeSingle();
  if(error||!pf){await sb.auth.signOut();authMode('login',error?msgErr(error):'Esta conta ainda não foi liberada para o diário.');return}
  role=pf.papel;$('#auth').hidden=true;$('#acct').hidden=false;$('#acctMail').textContent=(user.email||'').replace('@diario-trader.app','');
- if(role==='terapeuta'){ro=true;document.body.classList.add('ro');$('#acctNote').textContent='Você vê os registros só para leitura.';
+ if(role==='terapeuta'){ro=true;document.body.classList.add('ro');$('#acctNote').textContent='Você vê os registros só para leitura.';$('#bkHint').textContent='Baixe ou copie uma cópia dos registros do paciente selecionado.';$('nav.tabs button[data-v=ajustes]').textContent='Backup';
   const{data:ps}=await sb.from('perfis').select('user_id,nome').eq('papel','paciente').order('nome');patients=ps||[];
   $('#ptSel').innerHTML=patients.map(p=>`<option value="${esc(p.user_id)}">${esc(p.nome||'Paciente')}</option>`).join('');$('#roBar').hidden=false;
   if(patients.length)await viewPatient(patients[0].user_id);else{data=empty();$('#roUpd').textContent='Nenhum paciente liberado ainda';render()}
