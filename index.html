@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diário do Trader</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f5f2,#111113);--card:light-dark(#fff,#1a1a1e);--ink:light-dark(#1b1b20,#ececef);--mute:light-dark(#66666f,#a0a0aa);
+--line:light-dark(#e6e4de,#2b2b31);--pri:light-dark(#3a47b8,#a3acff);--band:light-dark(#1c1c22,#18181d);--soft:light-dark(#efeee9,#232329);
+--acc:light-dark(#b8552c,#e8875c);--ok:light-dark(#2f7a57,#74c99f);--warn:light-dark(#a3661f,#e3b36e);--bad:light-dark(#b0402f,#ee8f7d);--red:light-dark(#b3261e,#f0675a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{line-height:1.1;margin:0}
+h2{font-size:22px;font-weight:800;margin-bottom:6px}
+h3{font-size:15px;font-weight:700;margin:18px 0 8px}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header.band{background:var(--band);color:#fff;border-bottom:1px solid var(--line)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:18px 0 6px;flex-wrap:wrap}
+.top h1{font-size:28px;font-weight:800;letter-spacing:-.02em}
+.top small{color:rgba(255,255,255,.68);font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;padding:10px 0 22px}
+.big{font-size:52px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.lbl{font-size:14px;color:rgba(255,255,255,.68)}
+.hero>div>.lbl:first-child{font-family:Fraunces,Georgia,serif;font-size:clamp(30px,6.5vw,44px);font-weight:600;line-height:1.08;letter-spacing:-.015em;color:#fff;margin-bottom:10px;max-width:14em}
+.hero>div>.lbl:first-child em{font-style:normal;color:#e8875c}
+#pts{font-size:clamp(72px,18vw,104px);line-height:.95}
+#pts small{font-size:.32em;color:rgba(255,255,255,.68);letter-spacing:0}
+.ptsrow{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
+#ptsAlert{background:rgba(255,255,255,.08);border:1.5px solid #e8875c;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.35;color:#fff;max-width:22em}
+.ticker{overflow:hidden;border-radius:12px;margin-top:14px;max-width:600px;color:#fff}
+.ticker.low{background:#b3261e}.ticker.high{background:#2f7a57}
+.tk{display:flex;width:max-content;animation:tk 20s linear infinite}
+.tk span{padding:10px 2.5em 10px 0;white-space:nowrap;font-weight:800;font-size:17px}
+@keyframes tk{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.tk{animation:none;width:auto}.tk span{white-space:normal;padding:10px 14px}.tk span+span{display:none}}
+#ptsAlert b{display:block;color:#e8875c;font-size:16px;margin-bottom:2px}
+.streak{display:flex;gap:18px;margin:14px 0 16px;flex-wrap:wrap}
+.streak b{display:block;font-size:24px;line-height:1.1}
+.pausebtn{background:var(--acc);color:#fff;border:0;border-radius:14px;padding:14px 20px;font-weight:800;font-size:17px;min-height:48px;width:100%;max-width:320px}
+.glass{text-align:center;color:#fff}
+.glass svg{width:120px;height:150px;display:block;margin:0 auto}
+.glass p{font-size:13px;color:rgba(255,255,255,.68);line-height:1.3;margin-top:4px}
+.glass strong{font-size:15px;color:#fff}
+nav.tabs{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;max-width:200px;background:none;border:0;padding:12px 6px;min-height:58px;font-weight:700;color:var(--mute);font-size:15px;border-top:3px solid transparent}
+nav.tabs button[aria-current=page]{color:var(--pri);border-top-color:var(--pri)}
+section.view{padding:18px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.hint{color:var(--mute);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;width:1px;height:1px}
+.chips label{border:1.5px solid var(--line);border-radius:999px;padding:9px 14px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer;font-weight:600;font-size:15px;background:var(--card)}
+.chips input:checked+label{background:var(--pri);border-color:var(--pri);color:light-dark(#fff,#111113)}
+.chips input:focus-visible+label{outline:3px solid var(--acc);outline-offset:2px}
+.mood label{flex:1 1 0;justify-content:center;text-align:center;font-size:14px;padding:8px 6px;border-radius:12px;flex-direction:column;line-height:1.15}
+.mood label b{font-size:20px}
+#scoreChips label{--c:var(--warn);border-color:var(--c);color:var(--c)}
+#scoreChips input:checked+label{background:var(--c);border-color:var(--c);color:light-dark(#fff,#111113)}
+#scoreChips #sc1+label{--c:var(--bad)}
+#scoreChips #sc2+label{--c:color-mix(in oklab,var(--bad) 80%,var(--warn))}
+#scoreChips #sc3+label{--c:color-mix(in oklab,var(--bad) 60%,var(--warn))}
+#scoreChips #sc4+label{--c:color-mix(in oklab,var(--bad) 40%,var(--warn))}
+#scoreChips #sc5+label{--c:color-mix(in oklab,var(--bad) 20%,var(--warn))}
+#scoreChips #sc6+label{--c:var(--warn)}
+#scoreChips #sc7+label{--c:color-mix(in oklab,var(--warn) 60%,var(--ok))}
+#scoreChips #sc8+label{--c:color-mix(in oklab,var(--warn) 35%,var(--ok))}
+#scoreChips #sc9+label{--c:color-mix(in oklab,var(--warn) 15%,var(--ok))}
+#scoreChips #sc10+label{--c:var(--ok)}
+.pies{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 20px}
+.disc{width:140px;aspect-ratio:1;border-radius:50%;margin:4px 0 2px}
+input[type=text],input[type=number],input[type=date],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;background:var(--bg);min-height:46px}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{border:0;border-radius:12px;padding:12px 18px;min-height:48px;font-weight:700;background:var(--pri);color:light-dark(#fff,#111113)}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.btn.warn{background:var(--bad);color:#fff}
+.btn.grow{flex:1 1 180px}
+.note{border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px;background:var(--soft)}
+.note.warn{background:light-dark(#fbeee0,#3a2a17);border-left:4px solid var(--warn)}
+.note.ok{background:light-dark(#e3f3ea,#163327);border-left:4px solid var(--ok)}
+.op{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.op:first-child{border-top:0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;margin:2px 4px 2px 0}
+.t-in{background:light-dark(#e1f2e9,#163327);color:var(--ok)}.t-out{background:light-dark(#fbe7e2,#3a1d18);color:var(--bad)}
+.t-f{background:light-dark(#fbeee0,#3a2a17);color:var(--warn)}.t-n{background:var(--soft);color:var(--mute)}
+.link{background:none;border:0;color:var(--mute);font-size:14px;text-decoration:underline;min-height:44px;padding:0 4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{background:var(--soft);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.kpi span{font-size:14px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.track{height:14px;background:var(--soft);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px;background:var(--pri)}
+.fill.out{background:var(--red)}
+.bar em{font-style:normal;font-weight:700;text-align:end}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px;max-width:340px}
+.cal .h{font-size:12px;color:var(--mute);text-align:center}
+.cal button{aspect-ratio:1;border:0;border-radius:8px;font-size:13px;font-weight:700;background:var(--bg);color:var(--mute);padding:0;min-height:36px}
+.cal .in{background:var(--ok);color:#fff}.cal .mix{background:var(--warn);color:#fff}.cal .out{background:var(--bad);color:#fff}.cal .ci{background:var(--soft);color:var(--ink)}
+.cal button{position:relative}.cal .neg{position:absolute;top:1px;right:5px;font-size:16px;line-height:1;font-weight:800;letter-spacing:1px}
+.cal .lz{position:absolute;left:0;right:0;bottom:3px;display:flex;justify-content:center;gap:2px;flex-wrap:wrap;padding:0 3px}.cal .lz i{width:2px;height:7px;border-radius:1px;background:currentColor}
+.cal button.sel{outline:3px solid var(--pri);outline-offset:1px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+.legend.pl{font-size:16px;font-weight:600;color:var(--ink);gap:16px}
+.legend.pl i{width:16px;height:16px;vertical-align:-2px}
+pre{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.5 Inter,system-ui,sans-serif;margin:0}
+.demo{background:var(--acc);color:#fff;font-size:14px;font-weight:600}
+.demo .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+.demo button{background:#fff;color:var(--acc);border:0;border-radius:10px;padding:8px 12px;font-weight:800;min-height:40px}
+footer{text-align:center;color:var(--mute);font-size:13px;padding:10px 16px 24px}
+footer b{color:var(--ink);font-weight:700}
+#overlay{position:fixed;inset:0;background:var(--band);color:#fff;z-index:20;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}
+#overlay[hidden]{display:none}
+#overlay .in{max-width:520px}
+#overlay q{display:block;font-size:clamp(24px,6vw,34px);font-weight:800;line-height:1.2;margin:18px 0 26px;quotes:"“" "”"}
+#timer{font-size:64px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.breath{width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.16);margin:18px auto;animation:b 10s ease-in-out infinite}
+@keyframes b{0%,100%{transform:scale(.7)}50%{transform:scale(1.1)}}
+@media(prefers-reduced-motion:reduce){.breath{animation:none}}
+#overlay .btn{background:#fff;color:var(--band)}
+#overlay .btn.ghost{background:rgba(255,255,255,.16);color:#fff}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;font-size:15px;z-index:30;max-width:90vw}
+#toast[hidden]{display:none}
+[hidden]{display:none!important}
+#weightChips label[for=w7]{order:-1;border-color:var(--ok);color:var(--ok);font-weight:700}
+#weightChips #w7{order:-1}
+#weightChips #w7:checked+label{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#111113)}
+input[type=email],input[type=password]{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;background:var(--bg);min-height:46px}
+#auth{position:fixed;inset:0;background:var(--band);color:#fff;z-index:25;display:flex;align-items:center;justify-content:center;padding:24px}
+#auth form{width:100%;max-width:380px}
+#auth h1{font-size:34px;margin-bottom:8px}
+#auth label{display:block;font-weight:600;margin:16px 0 6px;color:rgba(255,255,255,.85)}
+#auth input{background:#fff;color:#1b1b20;border-color:transparent}
+#auth .btn{width:100%;margin-top:20px;background:#fff;color:#1c1c22}
+#auth .link{color:rgba(255,255,255,.8);display:block;margin:10px auto 0}
+#auErr{margin-top:14px;background:rgba(255,255,255,.12);border-left:4px solid var(--acc);padding:10px 12px;border-radius:10px}
+body:not(.ro) #sessCard{display:none!important}
+.robar{background:var(--soft);border-bottom:1px solid var(--line);font-size:14px}
+.robar .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.robar select{width:auto;min-height:40px;padding:6px 10px}
+.ro #opForm,.ro #ciCard,.ro #pauseBtn,.ro [data-del],.ro #setForm,.ro #bkCard,.ro #wipeCard,.ro #welcome,.ro #demoRow,.ro #lossNote{display:none!important}
+h1,h2,.big,#timer,.kpi b,#overlay q{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.01em}
+@media(min-width:720px){.glass svg{width:150px;height:180px}.top h1{font-size:34px}}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden><div class="wrap"><span>Você está vendo dados de exemplo. Nada aqui é salvo.</span><button id="demoExit" type="button">Sair do exemplo</button></div></div>
+<div class="robar" id="roBar" hidden><div class="wrap"><b>Só leitura.</b><span>Diário de</span><select id="ptSel" aria-label="Paciente"></select><span id="roUpd" class="hint"></span></div></div>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><small id="today"></small></div>
+  <div class="hero">
+   <div>
+    <div class="lbl">Nota média <em>pela técnica</em> neste mês</div>
+    <div class="ptsrow"><div class="big" id="pts">0</div><p id="ptsAlert" role="status" hidden></p></div>
+    <div class="ticker" id="ticker" hidden><div class="tk"></div></div>
+    <div class="streak">
+     <div><b id="streak">0</b><span class="lbl">dias seguidos na técnica</span></div>
+     <div><b id="best">0</b><span class="lbl">melhor sequência do mês</span></div>
+    </div>
+    <button class="pausebtn" id="pauseBtn" type="button" hidden>Pausa de 10 minutos</button>
+   </div>
+   <div class="glass" aria-live="polite" hidden>
+    <svg viewBox="0 0 120 150" role="img" aria-label="Copo da semana">
+     <defs><clipPath id="cup"><path d="M14 8 H106 L94 142 H26 Z"/></clipPath></defs>
+     <rect id="water" x="0" y="142" width="120" height="0" clip-path="url(#cup)" fill="#a3acff"/>
+     <path d="M14 8 H106 L94 142 H26 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+    </svg>
+    <strong id="glassPct">0%</strong>
+    <p id="glassTxt">O copo da semana</p>
+   </div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap">
+<section class="view" id="v-hoje">
+ <div class="card" id="welcome" hidden>
+  <h2>Bem-vindo ao seu diário</h2>
+  <p>Um minuto por dia: como você está antes de operar, se cada operação seguiu a técnica, e o resultado. Os pontos vêm de seguir o plano, mesmo em dia de perda.</p>
+  <div class="row"><button class="btn ghost" id="demoBtn" type="button">Ver como fica com 3 semanas de exemplo</button></div>
+ </div>
+
+ <form class="card" id="ciCard" novalidate>
+ <div id="ciDone" class="note ok" style="margin-top:0" hidden></div>
+ <div id="ciForm">
+  <h2>Check-in antes de operar</h2>
+  <p class="hint">Uns 30 segundos. Responda do jeito que está agora.</p>
+  <h3>Como você está?</h3>
+  <div class="chips mood" id="moodChips"></div>
+  <h3>Como foi o sono?</h3>
+  <div class="chips" id="sleepChips"></div>
+  <h3>O que está pesando hoje?</h3>
+  <div class="chips" id="weightChips"></div>
+  <input type="text" id="wOther" placeholder="Outro: escreva em poucas palavras" hidden style="margin-top:10px">
+  <div class="note" id="ciWarn" hidden></div>
+  <p class="hint" id="ciErr" hidden style="color:var(--bad);margin-top:10px">Escolha como você está para salvar o check-in.</p>
+  <div class="row"><button class="btn grow" type="submit">Salvar check-in</button></div>
+ </div>
+  </form>
+ <form class="card" id="opForm" novalidate>
+  <h2>Registrar operação</h2>
+  <div id="scoreBox">
+   <h3>De 1 a 10, quanto seguiu a técnica?</h3>
+   <p class="hint" style="margin:-4px 0 8px">7 ou mais conta como na técnica.</p>
+   <div class="chips mood" id="scoreChips"></div>
+  </div>
+  <div id="brkBox" hidden>
+   <h3>O que mudou?</h3>
+   <div class="chips" id="brkChips"></div>
+   <input type="text" id="bOther" placeholder="Outro: o que você fez diferente" hidden style="margin-top:10px">
+  </div>
+  <h3>Resultado</h3>
+  <div class="chips"><input type="radio" name="res" id="rG" value="gain"><label for="rG">Ganho</label><input type="radio" name="res" id="rL" value="loss"><label for="rL">Perda</label><input type="radio" name="res" id="rZ" value="zero"><label for="rZ">Zero a zero</label></div>
+  <h3>Foi uma operação de fúria?</h3>
+  <div class="chips"><input type="radio" name="fury" id="fuN" value="0"><label for="fuN">Não</label><input type="radio" name="fury" id="fuY" value="1"><label for="fuY">Sim, foi no impulso da raiva</label></div>
+  <div id="selfBox" hidden>
+   <h3>O que você disse para si mesmo?</h3>
+   <textarea id="self" maxlength="200" placeholder="A frase que passou pela cabeça depois da perda"></textarea>
+  </div>
+  <h3>Dia</h3>
+  <input type="date" id="opDate">
+  <p class="hint" id="opErr" hidden style="color:var(--bad);margin-top:10px">Responda todas as perguntas para salvar a operação.</p>
+  <div class="row"><button class="btn grow" type="submit">Salvar operação</button></div>
+  <div class="note warn" id="lossNote" hidden>Perda registrada. Se a cabeça esquentou, faça a pausa antes da próxima entrada. <button class="link" type="button" id="lossPause">Começar a pausa</button></div>
+ </form>
+
+ <div class="card">
+  <h2>Operações de hoje</h2>
+  <div id="todayOps"></div>
+ </div>
+</section>
+
+<section class="view" id="v-resumo" hidden>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+   <h2 style="margin:0">Resumo do mês</h2>
+   <select id="mon" aria-label="Mês" style="width:auto;min-width:180px"></select>
+  </div>
+  <p class="hint" style="margin-top:6px">Cada mês começa do zero. Os meses anteriores ficam guardados aqui.</p>
+  <div id="monthBody"></div>
+  <div class="row" id="demoRow"><button class="btn ghost grow" type="button" id="demoBtn2">Testar com 3 semanas de exemplo</button></div>
+ </div>
+ <div class="card" id="sessCard">
+  <h2>Resumo para a sessão</h2>
+  <p class="hint">Os últimos 7 dias, prontos para levar para a terapia.</p>
+  <pre id="sessTxt" style="margin-top:12px"></pre>
+  <div class="row"><button class="btn grow" type="button" id="copySess">Copiar resumo</button><button class="btn ghost grow" type="button" id="dlSess">Baixar arquivo</button></div>
+ </div>
+</section>
+
+<section class="view" id="v-ajustes" hidden>
+ <div class="card" id="acct" hidden>
+  <h2>Sua conta</h2>
+  <p class="hint">Conectado como <b id="acctMail"></b>. <span id="acctNote"></span></p>
+  <div class="row"><button class="btn ghost grow" type="button" id="logout">Sair da conta</button></div>
+ </div>
+ <form class="card" id="setForm">
+  <h2>Duração da pausa</h2>
+  <select id="pauseMin"><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="15">15 minutos</option><option value="20">20 minutos</option></select>
+  <div class="row"><button class="btn grow" type="submit">Salvar</button></div>
+ </form>
+ <div class="card" id="bkCard">
+  <h2>Backup dos registros</h2>
+  <p class="hint" id="bkHint">Seus registros ficam só neste aparelho e neste navegador. Faça uma cópia de vez em quando, e use ela para passar os dados para outro aparelho.</p>
+  <div class="row"><button class="btn grow" type="button" id="expDl">Baixar backup</button><button class="btn ghost grow" type="button" id="expCopy">Copiar backup</button></div>
+  <h3>Restaurar um backup</h3>
+  <input type="file" id="impFile" accept=".json,application/json">
+  <textarea id="impText" style="margin-top:10px" placeholder="Ou cole aqui o texto do backup"></textarea>
+  <div class="row"><button class="btn ghost grow" type="button" id="impBtn">Restaurar</button></div>
+  <div class="note warn" id="impConfirm" hidden>Restaurar substitui os registros atuais deste aparelho. <button class="link" type="button" id="impYes">Sim, substituir</button></div>
+ </div>
+ <div class="card" id="wipeCard">
+  <h2>Apagar registros</h2>
+  <p class="hint" id="wipeHint">Escolha qual operação apagar, ou apague tudo deste aparelho. Não dá para desfazer sem um backup.</p>
+  <div class="row"><button class="btn warn" type="button" id="wipe">Apagar registros</button></div>
+  <div id="wipeList" hidden></div>
+  <div class="note warn" id="wipeConfirm" hidden>Tem certeza? <button class="link" type="button" id="wipeYes">Sim, apagar tudo</button></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <p id="footNote">Seus registros ficam só neste aparelho.</p>
+ <p style="margin-top:6px"><b>Leandro Dal Pont</b> · Psicólogo</p>
+</footer>
+
+<nav class="tabs" aria-label="Seções">
+ <button type="button" data-v="hoje" aria-current="page">Hoje</button>
+ <button type="button" data-v="resumo">Resumo</button>
+ <button type="button" data-v="ajustes">Ajustes</button>
+</nav>
+
+<div id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ovT">
+ <div class="in">
+  <p id="ovT" style="font-weight:700;color:rgba(255,255,255,.68)">Pausa. Respire antes da próxima entrada.</p>
+  <q id="ovAnchor"></q>
+  <div class="breath" aria-hidden="true"></div>
+  <div id="timer">10:00</div>
+  <div id="ovEnd" hidden><p style="font-size:18px;margin-top:10px">Pausa feita. Na próxima entrada, siga a técnica.</p></div>
+  <div class="row" style="justify-content:center">
+   <button class="btn" type="button" id="ovBack">Voltar ao diário</button>
+   <button class="btn ghost" type="button" id="ovStop">Parar por hoje</button>
+  </div>
+ </div>
+</div>
+<div id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="auT">
+ <form id="authForm" novalidate>
+  <h1 id="auT">Diário do Trader</h1>
+  <p id="auSub" style="color:rgba(255,255,255,.75)">Entre com o e-mail e a senha da sua conta.</p>
+  <div id="auEmailBox"><label for="auEmail">E-mail</label><input type="email" id="auEmail" autocomplete="email" inputmode="email"></div>
+  <div id="auPassBox"><label for="auPass">Senha</label><input type="password" id="auPass" autocomplete="current-password"></div>
+  <div id="auNewBox" hidden><label for="auNew">Nova senha</label><input type="password" id="auNew" autocomplete="new-password" minlength="8"></div>
+  <p id="auErr" hidden></p>
+  <button class="btn" type="submit" id="auGo">Entrar</button>
+  <button class="link" type="button" id="auForgot">Esqueci minha senha</button>
+ </form>
+</div>
+<div id="toast" hidden role="status"></div>
+
+<script>
+{
+/* Supabase: troque COLE_AQUI_A_CHAVE_ANON pela chave anon (public) do projeto, mantendo as aspas. Sem a chave, o site fica em modo local, sem login. */
+const CONFIG={supabaseUrl:'https://kezqdodbsbiezixbmstk.supabase.co',
+supabaseAnonKey:'COLE_AQUI_A_CHAVE_ANON'};
+const cloud=!!(CONFIG.supabaseUrl&&CONFIG.supabaseAnonKey&&CONFIG.supabaseAnonKey!=='COLE_AQUI_A_CHAVE_ANON');
+let sb=null,uid=null,role=null,ro=false,patients=[],pendingPush=false,pushT=null,auMode='login';
+const KEY='diarioTrader.v1',PKEY='diarioTrader.pausa';
+const MOODS=['Muito mal','Mal','Neutro','Bem','Muito bem'],SLEEP=['Ruim','Ok','Bom'];
+const WEIGHTS=['Dinheiro','Família','Sono ruim','Perda de ontem','Cansaço','Trabalho','Outro','Nada'];
+const BREAKS=['Mexi no stop','Entrei por impulso','Saí por impulso','Aumentei a mão','Outro'];
+const DEF_ANCHOR='Eu sigo o plano. O resultado é consequência.';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const dm=s=>s.slice(8)+'/'+s.slice(5,7);
+const num=n=>(n>0?'+':n<0?'-':'')+Math.abs(n).toLocaleString('pt-BR',{maximumFractionDigits:2});
+const empty=()=>({v:1,settings:{anchor:'',pause:10},days:{}});
+let demo=false,real=null,data=load(),selDay=null;
+
+function load(){try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.days&&typeof r.days==='object')return fix(r)}catch(e){}return empty()}
+function fix(r){r.settings=Object.assign({anchor:'',pause:10},r.settings||{});for(const k in r.days){const d=r.days[k];d.ops=Array.isArray(d.ops)?d.ops:[];d.pauses=Array.isArray(d.pauses)?d.pauses:[]}return r}
+function save(){if(demo||ro)return;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){if(!sb)toast('Não consegui salvar neste navegador.')}if(sb&&role==='paciente'){pendingPush=true;clearTimeout(pushT);pushT=setTimeout(push,800)}}
+const day=k=>data.days[k]||(data.days[k]={ops:[],pauses:[]});
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+
+/* chips */
+const chip=(type,name,id,val,label)=>`<input type="${type}" name="${name}" id="${id}" value="${esc(val)}"><label for="${id}">${label}</label>`;
+$('#moodChips').innerHTML=MOODS.map((m,i)=>chip('radio','mood','m'+(i+1),i+1,`<b>${i+1}</b>${m}`)).join('');
+$('#sleepChips').innerHTML=SLEEP.map((m,i)=>chip('radio','sleep','s'+i,i,m)).join('');
+$('#weightChips').innerHTML=WEIGHTS.map((m,i)=>chip('checkbox','w','w'+i,m,m)).join('');
+$('#scoreChips').innerHTML=[...Array(10)].map((_,i)=>chip('radio','score','sc'+(i+1),i+1,i+1)).join('');
+$('#brkChips').innerHTML=BREAKS.map((m,i)=>chip('checkbox','b','b'+i,m,m)).join('');
+const checked=n=>$$(`input[name=${n}]:checked`).map(e=>e.value);
+const one=n=>checked(n)[0];
+
+/* pontos, sequência, copo */
+function dayPoints(d){let p=d.checkin?5:0;for(const o of d.ops)if(o.followed)p+=10;for(const x of d.pauses){if(x.done)p+=5;if(x.back===true)p+=5}return p}
+const dayState=d=>{if(!d||!d.ops.length)return d&&d.checkin?'ci':'';const i=d.ops.filter(o=>o.followed).length;return i===d.ops.length?'in':i===0?'out':'mix'};
+function streak(){let n=0;for(const k of Object.keys(data.days).sort().reverse()){if(k>today())continue;const s=dayState(data.days[k]);if(s==='in')n++;else if(s==='out'||s==='mix')break}return n}
+function bestIn(keys){let b=0,c=0;for(const k of keys.sort()){const s=dayState(data.days[k]);if(s==='in'){c++;b=Math.max(b,c)}else if(s==='out'||s==='mix')c=0}return b}
+const monthKeys=ym=>Object.keys(data.days).filter(k=>k.startsWith(ym));
+function weekStart(s){const d=parse(s);d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)}
+function glass(){const ws=weekStart(today()),t=today();let f=0;for(const[k,d]of Object.entries(data.days)){if(k<ws||k>t)continue;if(d.checkin){if(d.checkin.mood<=2)f+=1;if((d.checkin.weights||[]).length>=3)f+=1}for(const o of d.ops){if(o.result==='loss')f+=1;if(!o.followed)f+=2;if(o.fury)f+=3}for(const p of d.pauses)if(p.done)f-=1}return Math.max(0,Math.min(1,f/14))}
+
+function renderHero(){
+ const ym=today().slice(0,7),mk=monthKeys(ym);
+ $('#today').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+ $('#streak').textContent=streak();$('#best').textContent=bestIn(mk);
+ const scs=mk.flatMap(k=>data.days[k].ops).filter(o=>o.score),avg=scs.length?scs.reduce((s,o)=>s+o.score,0)/scs.length:null,al=$('#ptsAlert');
+ $('#pts').innerHTML=avg==null?'–':avg.toLocaleString('pt-BR',{maximumFractionDigits:1})+'<small> de 10</small>';al.hidden=!(avg!=null&&avg<7);if(!al.hidden)al.innerHTML=`<b>Abaixo da meta</b>Sua nota média na técnica está em ${avg.toLocaleString('pt-BR',{maximumFractionDigits:1})} de 10. A meta é 7 ou mais: siga o plano na próxima entrada.`;
+ const tk=$('#ticker');tk.hidden=avg==null;if(avg!=null){const m=avg>=10?'Nota 10 na técnica! Disciplina total: esse é o trader que você decidiu ser.':avg>=7?'Você está na técnica neste mês. Siga assim.':'Você está saindo da técnica neste mês. Volte a ela.';tk.className='ticker '+(avg<7?'low':'high');tk.querySelector('.tk').innerHTML='<span>'+esc(m)+'</span>'+('<span aria-hidden="true">'+esc(m)+'</span>').repeat(3)}
+ const g=glass(),h=134*g,w=$('#water');w.setAttribute('y',142-h);w.setAttribute('height',h);
+ w.setAttribute('fill',g<.35?'#a3acff':g<.7?'#f2c07b':'#f08a5d');
+ $('#glassPct').textContent=Math.round(g*100)+'% cheio';
+ $('#glassTxt').textContent=g<.35?'Semana tranquila até aqui':g<.7?'O copo está enchendo. Repare nos sinais.':'Quase transbordando. Hora da pausa.';
+ $('#pauseBtn').textContent='Pausa de '+(data.settings.pause||10)+' minutos';
+}
+
+/* check-in */
+function similar(mood,sleep,weights){
+ const past=Object.entries(data.days).filter(([k,d])=>k<today()&&d.checkin&&d.ops.length);
+ const sim=past.filter(([,d])=>{const c=d.checkin;return Math.abs(c.mood-mood)<=1&&(c.sleep===sleep||(c.weights||[]).some(w=>weights.includes(w)))});
+ const ops=sim.flatMap(([,d])=>d.ops);
+ if(sim.length<2||ops.length<4)return{cls:'',msg:past.length<5?'Com mais alguns dias de registro, aqui vai aparecer como você costuma operar em dias parecidos com hoje.':'Ainda não há dias parecidos com hoje para comparar.'};
+ const out=ops.filter(o=>!o.followed).length,pct=Math.round(out/ops.length*100);
+ return pct>=40?{cls:'warn',msg:`Em ${sim.length} dias parecidos com hoje, você saiu da técnica em ${pct}% das operações (${out} de ${ops.length}). A decisão de operar é sua. Se for operar, deixe a pausa por perto.`}
+ :{cls:'ok',msg:`Em ${sim.length} dias parecidos com hoje, você seguiu a técnica em ${100-pct}% das operações. Bom sinal.`};
+}
+function updWarn(){const m=+one('mood');$('#wOther').hidden=!$('#w6').checked;const n=$('#ciWarn');if(!m){n.hidden=true;return}const s=one('sleep');const r=similar(m,s==null?null:+s,checked('w'));n.className='note '+r.cls;n.textContent=r.msg;n.hidden=false}
+$('#weightChips').addEventListener('change',e=>{const t=e.target;if(!t.checked)return;if(t.value==='Nada')$$('input[name=w]').forEach(x=>{if(x!==t)x.checked=false});else $('#w7').checked=false});
+$('#ciForm').addEventListener('change',()=>{$('#ciErr').hidden=true;updWarn()});
+$('#ciCard').addEventListener('submit',e=>{e.preventDefault();if(!one('mood')){$('#ciErr').hidden=false;return}$('#ciErr').hidden=true;saveCheckin();save();render();toast('Check-in salvo. Agora registre quantas operações quiser hoje.')});
+function saveCheckin(){const m=+one('mood');
+ const s=one('sleep');const d=day(today());d.checkin={mood:m,sleep:s==null?null:+s,weights:checked('w'),other:$('#w6').checked?$('#wOther').value.trim():'',at:Date.now()};
+ }
+function renderCheckin(){const c=data.days[today()]?.checkin,b=$('#ciDone');
+ $('#welcome').hidden=demo||Object.keys(data.days).length>0;
+ if(!c){b.hidden=true;$('#ciForm').hidden=false;return}
+ $('#ciForm').hidden=true;b.hidden=false;
+ const w=[...(c.weights||[]).filter(x=>x!=='Outro'),c.other].filter(Boolean);
+ b.innerHTML=`<p><b>Check-in de hoje feito</b></p><p>Humor ${c.mood} (${MOODS[c.mood-1]})${c.sleep!=null?', sono '+SLEEP[c.sleep].toLowerCase():''}${w.length?'. Pesando: '+esc(w.join(', ')):''}.</p><button class="link" type="button" id="ciRedo">Refazer check-in</button>`;
+ $('#ciRedo').onclick=()=>{$('#ciForm').hidden=false;b.hidden=true;$('#m'+c.mood).checked=true;if(c.sleep!=null)$('#s'+c.sleep).checked=true;(c.weights||[]).forEach(x=>{const i=WEIGHTS.indexOf(x);if(i>=0)$('#w'+i).checked=true});$('#wOther').value=c.other||'';updWarn()};
+}
+
+/* operações */
+function opToggles(){const sc=+one('score');$('#brkBox').hidden=!(sc&&sc<7);$('#bOther').hidden=!$('#b4').checked;$('#selfBox').hidden=one('res')!=='loss'}
+$('#opForm').addEventListener('change',opToggles);
+$('#opForm').addEventListener('submit',e=>{e.preventDefault();const oe=$('#opErr');oe.textContent='Responda todas as perguntas para salvar a operação.';if(!$('#ciForm').hidden&&!one('mood')){oe.textContent='Faça e salve o check-in acima antes de registrar a operação.';oe.hidden=false;return}const sc=+one('score'),r=one('res'),fu=one('fury'),f=sc>=7?'1':'0';if(!sc||!r||fu==null||(f==='0'&&(!checked('b').length||($('#b4').checked&&!$('#bOther').value.trim())))||(r==='loss'&&!$('#self').value.trim())){$('#opErr').hidden=false;return}$('#opErr').hidden=true;
+ if(!$('#ciForm').hidden)saveCheckin();const k=$('#opDate').value||today();
+ const o={id:Date.now().toString(36),at:Date.now(),followed:f==='1',breaks:f==='0'?checked('b'):[],other:f==='0'&&$('#b4').checked?$('#bOther').value.trim():'',result:r,value:null,score:sc,fury:one('fury')==='1',self:r==='loss'?$('#self').value.trim():''};
+ const d=day(k);d.ops.push(o);const p=[...d.pauses].reverse().find(x=>x.back==null);if(p)p.back=o.followed;
+ save();$('#opForm').reset();$('#opDate').value=today();opToggles();updWarn();render();
+ $('#lossNote').hidden=r!=='loss';toast(o.followed?'+10 pontos. Seguiu o plano.':'Registrado. Registrar também é seguir o processo.')});
+$('#lossPause').onclick=()=>{$('#lossNote').hidden=true;startPause()};
+function opRow(o,k){const t=new Date(o.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ const br=[...o.breaks.filter(x=>x!=='Outro'),o.other].filter(Boolean);
+ const res={gain:'Ganho',loss:'Perda',zero:'Zero a zero'}[o.result];
+ return `<div class="op"><div><b>${t}</b> · ${res}<br><span class="tag ${o.followed?'t-in':'t-out'}">${o.followed?'Na técnica':'Fora da técnica'}</span>${o.score?`<span class="tag t-n">Técnica ${o.score}/10</span>`:''}${o.fury?'<span class="tag t-f">Fúria</span>':''}${br.length?`<span class="hint"> ${esc(br.join(', '))}</span>`:''}${o.self?`<br><span class="hint">“${esc(o.self)}”</span>`:''}</div><button class="link" type="button" data-del="${esc(k)}|${esc(o.id)}">remover</button></div>`}
+function renderTodayOps(){const d=data.days[today()],box=$('#todayOps');
+ box.innerHTML=d&&d.ops.length?d.ops.map(o=>opRow(o,today())).join(''):'<p class="hint">Nenhuma operação registrada hoje.</p>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+ if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='confirmar';setTimeout(()=>{b.dataset.armed='';b.textContent='remover'},4000);return}
+ const[k,id]=b.dataset.del.split('|'),d=data.days[k];if(!d)return;d.ops=d.ops.filter(o=>o.id!==id);save();render();toast('Operação removida.')});
+
+/* pausa */
+let tick=null;
+function startPause(){const d=day(today());d.pauses.push({at:Date.now(),done:false,back:null});save();
+ const p={start:Date.now(),dur:(data.settings.pause||10)*60000,k:today(),i:d.pauses.length-1};
+ if(!demo)try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}openPause(p);render()}
+function openPause(p){const o=$('#overlay');o.hidden=false;$('#ovAnchor').textContent=data.settings.anchor||DEF_ANCHOR;$('#ovEnd').hidden=true;$('#ovBack').textContent='Encerrar antes';
+ const run=()=>{const left=p.start+p.dur-Date.now();if(left<=0){clearInterval(tick);$('#timer').textContent='00:00';finish(p);return}const s=Math.ceil(left/1000);$('#timer').textContent=pad(Math.floor(s/60))+':'+pad(s%60)};
+ clearInterval(tick);run();tick=setInterval(run,1000);
+ $('#ovBack').onclick=()=>closePause();$('#ovStop').onclick=()=>{const x=data.days[p.k]?.pauses[p.i];if(x){x.done=true;x.back=true;x.stop=true}save();closePause();toast('Parar por hoje também é seguir o plano.')};
+ $('#ovBack').focus()}
+function finish(p){const x=data.days[p.k]?.pauses[p.i];if(x&&!x.done){x.done=true;save();render()}$('#ovEnd').hidden=false;$('#ovBack').textContent='Voltar ao diário'}
+function closePause(){clearInterval(tick);$('#overlay').hidden=true;try{localStorage.removeItem(PKEY)}catch(e){}render()}
+$('#pauseBtn').onclick=startPause;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#overlay').hidden)closePause()});
+
+/* resumo */
+function agg(keys){const days=keys.map(k=>[k,data.days[k]]).filter(x=>x[1]);
+ const ops=days.flatMap(([k,d])=>d.ops.map(o=>({...o,k,mood:d.checkin?.mood,ci:d.checkin})));
+ const acc=a=>{const g=a.filter(o=>o.result==='gain').length,l=a.filter(o=>o.result==='loss').length;return g+l?Math.round(g/(g+l)*100):null};
+ const net=a=>a.reduce((s,o)=>s+(o.value==null?0:o.result==='gain'?o.value:o.result==='loss'?-o.value:0),0);
+ const pauses=days.flatMap(([,d])=>d.pauses);
+ return{days,ops,inT:ops.filter(o=>o.followed),out:ops.filter(o=>!o.followed),acc,net,pauses,checkins:days.filter(([,d])=>d.checkin).map(([,d])=>d.checkin)}}
+const bar=(l,p,cls='',txt)=>`<div class="bar"><span>${l}</span><div class="track"><div class="fill ${cls}" style="width:${p??0}%"></div></div><em>${txt??(p==null?'–':p+'%')}</em></div>`;
+const pct=(a,b)=>b?Math.round(a/b*100):null;
+const SLC=['var(--bad)','var(--warn)','var(--ok)'];
+function pie(title,ops){if(!ops.length)return `<div><h3>${title}</h3><p class="hint">Nenhuma operação neste mês.</p></div>`;
+ const n=ops.length,parts=[{l:'Na técnica',c:'var(--ok)',v:ops.filter(o=>o.followed).length},{l:'Fora da técnica',c:'var(--red)',v:ops.filter(o=>!o.followed).length}];
+ let s=0;const g=parts.filter(p=>p.v).map(p=>{const a=s;s+=p.v/n*100;return `${p.c} ${a}% ${s}%`}).join(',');
+ const md=[5,4,3,2,1].map(m=>({l:MOODS[m-1],v:ops.filter(o=>o.ci&&o.ci.mood===m).length})).filter(x=>x.v),nc=ops.filter(o=>!o.ci).length;if(nc)md.push({l:'Sem check-in',v:nc});
+ const ex=count(ops.flatMap(o=>o.ci?[...(o.ci.sleep!=null?['Sono '+SLEEP[o.ci.sleep].toLowerCase()]:[]),...(o.ci.weights||[]).filter(x=>x!=='Outro').map(x=>x==='Nada'?'Nada pesando':x)]:[])).slice(0,6);
+ const lg=parts.filter(p=>p.v).map(p=>`<span><i style="background:${p.c}"></i>${p.l} ${pct(p.v,n)}%</span>`).join('');
+ return `<div><h3>${title} · ${n} op.</h3><div class="disc" style="background:conic-gradient(${g})" role="img" aria-label="${esc(title)}: ${parts.filter(p=>p.v).map(p=>p.l+' '+pct(p.v,n)+'%').join(', ')}"></div><div class="legend pl">${lg}</div><p style="margin-top:10px;font-size:15px"><b>Humor no dia:</b> ${md.map(x=>esc(x.l)+' '+pct(x.v,n)+'%').join(' · ')}</p>${ex.length?`<p class="hint" style="margin-top:8px">No check-in do dia: ${ex.map(([k,c])=>esc(k)+' '+pct(c,n)+'%').join(' · ')}</p>`:''}</div>`}
+function count(arr){const m={};arr.forEach(x=>m[x]=(m[x]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])}
+function renderSummary(){
+ const sel=$('#mon'),cur=today().slice(0,7),months=[...new Set([cur,...Object.keys(data.days).map(k=>k.slice(0,7))])].sort().reverse();
+ const v=months.includes(sel.value)?sel.value:cur;
+ sel.innerHTML=months.map(m=>{const t=parse(m+'-01').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return`<option value="${m}">${t[0].toUpperCase()+t.slice(1)}</option>`}).join('');sel.value=v;
+ const keys=monthKeys(v),a=agg(keys),body=$('#monthBody');
+ if(!a.ops.length&&!a.checkins.length){body.innerHTML='<p class="hint" style="margin-top:14px">Nada registrado neste mês ainda.</p>';return}
+ const pts=keys.reduce((s,k)=>s+dayPoints(data.days[k]),0),fury=a.ops.filter(o=>o.fury).length,pd=a.pauses.filter(p=>p.done),pb=a.pauses.filter(p=>p.back===true).length;
+ let h=`<div class="kpis" style="margin-top:14px">
+  <div class="kpi"><b>${pct(a.inT.length,a.ops.length)??'–'}${a.ops.length?'%':''}</b><span>das ${a.ops.length} operações na técnica</span></div>
+  <div class="kpi"><b>${pts}</b><span>pontos no mês</span></div>
+  <div class="kpi"><b>${fury}</b><span>operações de fúria</span></div></div>
+  <h3>Acerto: na técnica ou fora dela</h3>
+  ${bar('Na técnica',a.acc(a.inT))}${bar('Fora da técnica',a.acc(a.out),'out')}
+  <p class="hint">Acerto é a parte das operações com ganho entre as que tiveram ganho ou perda.</p>`;
+ const sc=a.ops.filter(o=>o.score);
+ h+=`<div class="pies">${pie('Ganhou',a.ops.filter(o=>o.result==='gain'))}${pie('Perdeu',a.ops.filter(o=>o.result==='loss'))}</div><p class="hint">Em cada pizza, quanto foi na técnica ou fora dela; embaixo, como estava o check-in do dia, em % das vezes. Operações zero a zero ficam de fora.</p>`;
+ if(sc.length)h+=`<h3>Nota da técnica</h3><p>Média de <b style="color:${sc.reduce((s,o)=>s+o.score,0)/sc.length<7?'var(--bad)':'var(--ok)'}">${(sc.reduce((s,o)=>s+o.score,0)/sc.length).toLocaleString('pt-BR',{maximumFractionDigits:1})}</b> de 10 em ${sc.length} operaç${sc.length>1?'ões':'ão'} com nota</p><p class="hint" style="margin-top:4px">A meta é média 7 ou mais.</p>`;
+ const rows=[1,2,3,4,5].map(m=>{const o=a.ops.filter(x=>x.mood===m);return o.length?bar(`Humor ${m} · ${o.length} op.`,pct(o.filter(x=>x.followed).length,o.length)):''}).join('');
+ if(rows)h+=`<h3>Seguiu a técnica, por humor do dia</h3>${rows}`;
+ const br=count(a.out.flatMap(o=>o.breaks.filter(x=>x!=='Outro')));
+ if(br.length)h+=`<h3>O que mais mudou quando saiu da técnica</h3><p>${br.map(([k,n])=>esc(k)+' ('+n+')').join(' · ')}</p>`;
+ const first=parse(v+'-01'),off=(first.getDay()+6)%7,dim=new Date(first.getFullYear(),first.getMonth()+1,0).getDate();
+ h+=`<h3>Dias do mês</h3><div class="cal">${['S','T','Q','Q','S','S','D'].map(x=>`<span class="h">${x}</span>`).join('')}${'<span></span>'.repeat(off)}`;
+ for(let i=1;i<=dim;i++){const k=v+'-'+pad(i),dd=data.days[k],ops=dd?dd.ops:[],nl=ops.filter(o=>o.result==='loss').length,ng=ops.filter(o=>o.result==='gain').length,hv=ops.some(o=>o.value!=null),net=hv?ops.reduce((s,o)=>s+(o.value==null?0:o.result==='gain'?o.value:o.result==='loss'?-o.value:0),0):ng-nl,cls=!ops.length?'':net>0?'in':net<0?'out':'ci',av=dayAvg(dd);h+=`<button type="button" data-day="${k}" class="${cls}${selDay===k?' sel':''}" aria-label="Dia ${i}${ops.length?(net>0?', no lucro':net<0?', no prejuízo':', zero a zero'):''}${nl?`, ${nl} operaç${nl>1?'ões':'ão'} com perda`:''}${av?`, nota média ${av}`:''}">${i}${nl?`<span class="neg" aria-hidden="true">${'−'.repeat(nl)}</span>`:''}</button>`}
+ h+=`</div><div class="legend"><span><i style="background:var(--ok)"></i>Lucrou no dia</span><span><i style="background:var(--bad)"></i>Perdeu no dia</span><span><i style="background:var(--soft)"></i>Zero a zero</span><span><b style="color:var(--ink)">−</b> Cada sinal de menos é uma operação com perda</span></div><div id="dayDetail"></div>`;
+ body.innerHTML=h;if(selDay&&selDay.startsWith(v))showDay(selDay)}
+function dayAvg(d){const s=d?d.ops.filter(o=>o.score):[];return s.length?(s.reduce((a,o)=>a+o.score,0)/s.length).toLocaleString('pt-BR',{maximumFractionDigits:1}):null}
+function showDay(k){const d=data.days[k],box=$('#dayDetail');if(!box)return;
+ if(!d){box.innerHTML='';return}const c=d.checkin;
+ box.innerHTML=`<h3>${dm(k)}${dayAvg(d)?` · nota média ${dayAvg(d)} de 10`:''}</h3>${c?`<p class="hint">Humor ${c.mood} (${MOODS[c.mood-1]})${c.sleep!=null?', sono '+SLEEP[c.sleep].toLowerCase():''}${(c.weights||[]).length?'. Pesando: '+esc([...c.weights.filter(x=>x!=='Outro'),c.other].filter(Boolean).join(', ')):''}</p>`:''}${d.ops.map(o=>opRow(o,k)).join('')||'<p class="hint">Sem operações.</p>'}`}
+$('#mon').addEventListener('change',()=>{selDay=null;renderSummary()});
+$('#monthBody').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;selDay=b.dataset.day;$$('.cal .sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');showDay(selDay)});
+
+function sessText(){const t=today(),from=addDays(t,-6),keys=[];for(let i=0;i<7;i++)keys.push(addDays(from,i));
+ const a=agg(keys),L=[`Diário do Trader: resumo de ${dm(from)} a ${dm(t)}`,''];
+ const moods=a.checkins.map(c=>c.mood);
+ L.push(`• Check-ins: ${a.checkins.length} de 7 dias${moods.length?` (humor médio ${(moods.reduce((s,x)=>s+x,0)/moods.length).toLocaleString('pt-BR',{maximumFractionDigits:1})})`:''}`);
+ L.push(`• Operações: ${a.ops.length}${a.ops.length?`, ${a.inT.length} na técnica (${pct(a.inT.length,a.ops.length)}%)`:''}`);
+ if(a.ops.length)L.push(`• Acerto na técnica: ${a.acc(a.inT)??'–'}${a.acc(a.inT)!=null?'%':''} · fora da técnica: ${a.acc(a.out)??'–'}${a.acc(a.out)!=null?'%':''}`);
+ const sc=a.ops.filter(o=>o.score);if(sc.length)L.push(`• Nota média da técnica: ${(sc.reduce((s,o)=>s+o.score,0)/sc.length).toLocaleString('pt-BR',{maximumFractionDigits:1})} de 10 (meta: 7 ou mais)`);
+ L.push(`• Operações de fúria: ${a.ops.filter(o=>o.fury).length}`);
+ L.push(`• Pausas: ${a.pauses.length}${a.pauses.length?` (voltou à técnica depois de ${a.pauses.filter(p=>p.back===true).length})`:''}`);
+ L.push(`• Pontos pela técnica na semana: ${keys.reduce((s,k)=>s+(data.days[k]?dayPoints(data.days[k]):0),0)}`);
+ L.push(`• Copo da semana: ${Math.round(glass()*100)}% cheio`);
+ const w=count(a.checkins.flatMap(c=>[...(c.weights||[]).filter(x=>x!=='Outro'&&x!=='Nada'),...(c.other?[c.other]:[])]));
+ if(w.length)L.push(`• O que mais pesou: ${w.slice(0,4).map(([k,n])=>k+' ('+n+')').join(', ')}`);
+ const b=count(a.out.flatMap(o=>[...o.breaks.filter(x=>x!=='Outro'),...(o.other?[o.other]:[])]));
+ if(b.length)L.push(`• Quando saiu da técnica: ${b.slice(0,4).map(([k,n])=>k+' ('+n+')').join(', ')}`);
+ const s=a.ops.filter(o=>o.self);if(s.length){L.push('','Frases depois de perdas:');s.slice(-5).forEach(o=>L.push(`  "${o.self}"`))}
+ return L.join('\n')}
+function renderSess(){$('#sessTxt').textContent=sessText()}
+async function copy(txt,okMsg){try{await navigator.clipboard.writeText(txt);toast(okMsg)}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?okMsg:'Não consegui copiar. Selecione o texto e copie.')}}
+function download(name,txt,type){try{const u=URL.createObjectURL(new Blob([txt],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}catch(e){toast('Este navegador não deixou baixar. Use Copiar.')}}
+$('#copySess').onclick=()=>copy(sessText(),'Resumo copiado.');
+$('#dlSess').onclick=()=>download('resumo-'+today()+'.txt',sessText(),'text/plain');
+
+/* ajustes */
+function renderSettings(){$('#pauseMin').value=String(data.settings.pause||10)}
+$('#setForm').addEventListener('submit',e=>{e.preventDefault();data.settings.pause=+$('#pauseMin').value||10;save();renderHero();toast('Ajustes salvos.')});
+const backup=()=>JSON.stringify(data);
+$('#expDl').onclick=()=>download('diario-trader-backup-'+today()+'.json',backup(),'application/json');
+$('#expCopy').onclick=()=>copy(backup(),'Backup copiado. Guarde num lugar seguro.');
+let pending=null;
+$('#impFile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)$('#impText').value=await f.text()});
+$('#impBtn').onclick=()=>{try{const r=JSON.parse($('#impText').value);if(!r||typeof r.days!=='object')throw 0;pending=fix(r);$('#impConfirm').hidden=false}catch(e){toast('Esse texto não parece um backup do diário.')}};
+$('#impYes').onclick=()=>{if(!pending)return;if(demo)exitDemo();data=pending;pending=null;save();$('#impConfirm').hidden=true;$('#impText').value='';$('#impFile').value='';render();renderSettings();toast('Backup restaurado.')};
+function renderWipe(){const b=$('#wipeList');if(b.hidden)return;const ks=Object.keys(data.days).filter(k=>data.days[k].ops.length).sort().reverse();
+ b.innerHTML=(ks.length?ks.map(k=>`<h3>${dm(k)}/${k.slice(0,4)}</h3>${data.days[k].ops.map(o=>opRow(o,k)).join('')}`).join(''):'<p class="hint" style="margin-top:14px">Nenhuma operação registrada.</p>')+'<div class="row"><button class="btn ghost" type="button" id="wipeAll">Apagar tudo</button></div>';$('#wipeAll').onclick=()=>$('#wipeConfirm').hidden=false}
+$('#wipe').onclick=()=>{const b=$('#wipeList');b.hidden=!b.hidden;if(b.hidden)$('#wipeConfirm').hidden=true;renderWipe()};
+$('#wipeYes').onclick=()=>{if(demo){$('#wipeConfirm').hidden=true;exitDemo();toast('Exemplo fechado. Seus registros continuam.');return}data=empty();save();$('#wipeConfirm').hidden=true;render();renderSettings();toast('Registros apagados.')};
+
+/* exemplo */
+function makeDemo(){const d=empty();d.settings.anchor=DEF_ANCHOR;let s=1+Math.floor(Math.random()*2147483645);const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ const phrases=['De novo isso. Eu não aprendo.','Calma, foi dentro do plano.','Preciso recuperar agora.','Faz parte, sigo a técnica.'];
+ for(let i=24;i>=1;i--){const k=addDays(today(),-i),dt=parse(k);if(dt.getDay()%6===0)continue;
+  const mood=1+Math.floor(r()*5),sleep=Math.floor(r()*3),weights=WEIGHTS.slice(0,6).filter(()=>r()<.22),trade=r()<.88;
+  const dd={checkin:{mood,sleep,weights,other:'',trade,at:dt.getTime()+8*36e5},ops:[],pauses:[]};
+  if(trade){const n=1+Math.floor(r()*3);for(let j=0;j<n;j++){const risk=(mood<=2?.5:.12)+(sleep===0?.15:0),followed=r()>risk,win=followed?r()<.7:r()<.35,result=r()<.08?'zero':win?'gain':'loss';
+   const o={id:k+'-'+j,at:dt.getTime()+(9+j*2)*36e5,followed,breaks:followed?[]:[BREAKS[Math.floor(r()*4)]],other:'',result,score:followed?7+Math.floor(r()*4):1+Math.floor(r()*6),value:result==='zero'?null:Math.round(40+r()*260),fury:!followed&&r()<.45,self:result==='loss'&&r()<.45?phrases[Math.floor(r()*4)]:''};
+   const p=dd.pauses.find(x=>x.back==null);if(p)p.back=o.followed;dd.ops.push(o);
+   if(result==='loss'&&r()<.5)dd.pauses.push({at:o.at+6e5,done:true,back:null})}}
+  dd.pauses.forEach(p=>{if(p.back==null)p.back=true});d.days[k]=dd}
+ return d}
+function enterDemo(){real=data;data=makeDemo();demo=true;$('#demoBar').hidden=false;$('#demoRow').hidden=true;render();renderSettings();scrollTo(0,0)}
+function exitDemo(){data=real||load();real=null;demo=false;$('#demoBar').hidden=true;$('#demoRow').hidden=false;render();renderSettings()}
+$('#demoBtn').onclick=enterDemo;$('#demoBtn2').onclick=enterDemo;$('#demoExit').onclick=exitDemo;
+
+/* conta e nuvem (Supabase) */
+const msgErr=e=>{const m=e?.message||'';return m==='short'?'A senha precisa ter pelo menos 8 caracteres.':/invalid login/i.test(m)?'E-mail ou senha não conferem.':/fetch|network/i.test(m)?'Sem conexão. Tente de novo.':'Não deu certo agora. Tente de novo.'};
+function authMode(m,err){auMode=m;$('#auth').hidden=false;$('#auEmailBox').hidden=m==='newpass';$('#auPassBox').hidden=m!=='login';$('#auNewBox').hidden=m!=='newpass';
+ $('#auGo').textContent={login:'Entrar',reset:'Enviar link',newpass:'Salvar senha'}[m];
+ $('#auSub').textContent={login:'Entre com o e-mail e a senha da sua conta.',reset:'Digite seu e-mail. Vamos mandar um link para você criar uma nova senha.',newpass:'Crie a sua senha, com pelo menos 8 caracteres.'}[m];
+ $('#auForgot').hidden=m==='newpass';$('#auForgot').textContent=m==='login'?'Esqueci minha senha':'Voltar para o login';
+ const er=$('#auErr');er.textContent=err||'';er.hidden=!err}
+$('#auForgot').onclick=()=>authMode(auMode==='login'?'reset':'login');
+$('#authForm').addEventListener('submit',async e=>{e.preventDefault();$('#auErr').hidden=true;const go=$('#auGo');go.disabled=true;
+ try{
+  if(auMode==='login'){const{error}=await sb.auth.signInWithPassword({email:$('#auEmail').value.trim(),password:$('#auPass').value});if(error)throw error;$('#auPass').value='';await afterLogin()}
+  else if(auMode==='reset'){const{error}=await sb.auth.resetPasswordForEmail($('#auEmail').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;authMode('login');toast('Se o e-mail tiver conta, chega um link para criar uma nova senha.')}
+  else{const p=$('#auNew').value;if(p.length<8)throw new Error('short');const{error}=await sb.auth.updateUser({password:p});if(error)throw error;$('#auNew').value='';toast('Senha criada.');await afterLogin()}
+ }catch(err){authMode(auMode,msgErr(err))}finally{go.disabled=false}});
+async function afterLogin(){const{data:{user}}=await sb.auth.getUser();if(!user){authMode('login');return}uid=user.id;
+ const{data:pf,error}=await sb.from('perfis').select('papel,nome').eq('user_id',uid).maybeSingle();
+ if(error||!pf){await sb.auth.signOut();authMode('login',error?msgErr(error):'Esta conta ainda não foi liberada para o diário.');return}
+ role=pf.papel;$('#auth').hidden=true;$('#acct').hidden=false;$('#acctMail').textContent=user.email||'';
+ if(role==='terapeuta'){ro=true;document.body.classList.add('ro');$('#acctNote').textContent='Você vê os registros só para leitura.';
+  const{data:ps}=await sb.from('perfis').select('user_id,nome').eq('papel','paciente').order('nome');patients=ps||[];
+  $('#ptSel').innerHTML=patients.map(p=>`<option value="${esc(p.user_id)}">${esc(p.nome||'Paciente')}</option>`).join('');$('#roBar').hidden=false;
+  if(patients.length)await viewPatient(patients[0].user_id);else{data=empty();$('#roUpd').textContent='Nenhum paciente liberado ainda';render()}
+  history.replaceState(null,'','#resumo');show('resumo')}
+ else{$('#acctNote').textContent='Seus registros ficam salvos na sua conta. Só você e o seu psicólogo podem vê-los.';$('#footNote').textContent='Seus registros ficam na sua conta. Só você e o seu psicólogo podem vê-los.';$('#bkHint').textContent='Seus registros já ficam salvos na sua conta. Se quiser, guarde também uma cópia sua.';$('#wipeHint').textContent='Escolha qual operação apagar, ou apague tudo, neste aparelho e na sua conta. Não dá para desfazer sem um backup.';await pull()}}
+async function pull(){const{data:row,error}=await sb.from('diarios').select('dados').eq('user_id',uid).maybeSingle();
+ if(error){data=load();toast('Sem conexão. Mostrando o que está neste aparelho.')}
+ else if(row&&row.dados&&row.dados.days){data=fix(row.dados);try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+ else{data=load();await push()}
+ render();renderSettings();try{const p=JSON.parse(localStorage.getItem(PKEY));if(p&&p.start)openPause(p)}catch(e){}}
+async function push(){if(!sb||role!=='paciente'||demo)return;const{error}=await sb.from('diarios').upsert({user_id:uid,dados:data,atualizado_em:new Date().toISOString()});
+ if(error){pendingPush=true;toast('Sem conexão. Ficou salvo neste aparelho e sobe quando a internet voltar.')}else pendingPush=false}
+addEventListener('online',()=>{if(pendingPush)push()});
+async function viewPatient(id){const{data:row,error}=await sb.from('diarios').select('dados,atualizado_em').eq('user_id',id).maybeSingle();
+ if(error){toast(msgErr(error));return}
+ data=row&&row.dados&&row.dados.days?fix(row.dados):empty();selDay=null;
+ $('#roUpd').textContent=row?.atualizado_em?'Atualizado em '+new Date(row.atualizado_em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda sem registros';render()}
+$('#ptSel').addEventListener('change',e=>viewPatient(e.target.value));
+$('#logout').onclick=async()=>{if(pendingPush)await push();await sb.auth.signOut();if(!pendingPush)try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY)}catch(e){}location.replace(location.pathname)};
+function loadLib(){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';s.onload=ok;s.onerror=no;document.head.append(s)})}
+async function boot(){
+ if(!cloud){render();renderSettings();show(location.hash.slice(1));try{const p=JSON.parse(localStorage.getItem(PKEY));if(p&&p.start)openPause(p)}catch(e){}return}
+ data=empty();render();show('hoje');
+ const hp=new URLSearchParams(location.hash.slice(1)),htype=hp.get('type'),herr=hp.get('error_description');
+ try{await loadLib()}catch(e){authMode('login','Não consegui carregar o login. Verifique a internet e recarregue a página.');return}
+ sb=window.supabase.createClient(CONFIG.supabaseUrl,CONFIG.supabaseAnonKey);
+ const{data:{session}}=await sb.auth.getSession();
+ if(/access_token|error/.test(location.hash))history.replaceState(null,'',location.pathname);
+ if(herr){authMode('login','O link expirou ou já foi usado. Peça um novo em "Esqueci minha senha".');return}
+ if(session&&(htype==='invite'||htype==='recovery')){authMode('newpass');return}
+ if(session)await afterLogin();else authMode('login');
+ show(location.hash.slice(1))}
+
+/* abas */
+const VIEWS=['hoje','resumo','ajustes'];
+function show(v){if(!VIEWS.includes(v))v='hoje';VIEWS.forEach(x=>$('#v-'+x).hidden=x!==v);$$('nav.tabs button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.v===v)&&b.setAttribute('aria-current','page'));if(v==='resumo'){renderSummary();renderSess()}}
+$$('nav.tabs button').forEach(b=>b.onclick=()=>{if(location.hash!=='#'+b.dataset.v)location.hash=b.dataset.v;else show(b.dataset.v);scrollTo(0,0)});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+function render(){renderHero();renderCheckin();renderTodayOps();renderWipe();if(!$('#v-resumo').hidden){renderSummary();renderSess()}}
+$('#opDate').value=today();$('#opDate').max=today();
+boot();
+}
+</script>
+</body>
+</html>
