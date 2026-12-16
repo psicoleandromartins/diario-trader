@@ -317,13 +317,13 @@ h1,h2,.big,#timer,.kpi b,#overlay q{font-family:Fraunces,Georgia,serif;font-weig
 <div id="auth" hidden role="dialog" aria-modal="true" aria-labelledby="auT">
  <form id="authForm" novalidate>
   <h1 id="auT">Diário do Trader</h1>
-  <p id="auSub" style="color:rgba(255,255,255,.75)">Entre com o e-mail e a senha da sua conta.</p>
-  <div id="auEmailBox"><label for="auEmail">E-mail</label><input type="email" id="auEmail" autocomplete="email" inputmode="email"></div>
+  <p id="auSub" style="color:rgba(255,255,255,.75)">Digite sua senha.</p>
+  <div id="auEmailBox" style="display:none"><label for="auEmail">Usuário</label><input type="text" id="auEmail" autocomplete="username" autocapitalize="none" spellcheck="false" style="width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;background:var(--bg);min-height:46px"></div>
   <div id="auPassBox"><label for="auPass">Senha</label><input type="password" id="auPass" autocomplete="current-password"></div>
   <div id="auNewBox" hidden><label for="auNew">Nova senha</label><input type="password" id="auNew" autocomplete="new-password" minlength="8"></div>
   <p id="auErr" hidden></p>
   <button class="btn" type="submit" id="auGo">Entrar</button>
-  <button class="link" type="button" id="auForgot">Esqueci minha senha</button>
+  <button class="link" type="button" id="auForgot" hidden>Esqueci minha senha</button>
  </form>
 </div>
 <div id="toast" hidden role="status"></div>
@@ -558,23 +558,24 @@ function exitDemo(){data=real||load();real=null;demo=false;$('#demoBar').hidden=
 $('#demoBtn').onclick=enterDemo;$('#demoBtn2').onclick=enterDemo;$('#demoExit').onclick=exitDemo;
 
 /* conta e nuvem (Supabase) */
-const msgErr=e=>{const m=e?.message||'';return m==='short'?'A senha precisa ter pelo menos 8 caracteres.':/invalid login/i.test(m)?'E-mail ou senha não conferem.':/fetch|network/i.test(m)?'Sem conexão. Tente de novo.':'Não deu certo agora. Tente de novo.'};
+const userMail=u=>{u=u.trim().toLowerCase();return u.includes('@')?u:u.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9._-]/g,'')+'@diario-trader.app'};
+const msgErr=e=>{const m=e?.message||'';return m==='short'?'A senha precisa ter pelo menos 8 caracteres.':/invalid login/i.test(m)?'Senha não confere.':/fetch|network/i.test(m)?'Sem conexão. Tente de novo.':'Não deu certo agora. Tente de novo.'};
 function authMode(m,err){auMode=m;$('#auth').hidden=false;$('#auEmailBox').hidden=m==='newpass';$('#auPassBox').hidden=m!=='login';$('#auNewBox').hidden=m!=='newpass';
  $('#auGo').textContent={login:'Entrar',reset:'Enviar link',newpass:'Salvar senha'}[m];
- $('#auSub').textContent={login:'Entre com o e-mail e a senha da sua conta.',reset:'Digite seu e-mail. Vamos mandar um link para você criar uma nova senha.',newpass:'Crie a sua senha, com pelo menos 8 caracteres.'}[m];
- $('#auForgot').hidden=m==='newpass';$('#auForgot').textContent=m==='login'?'Esqueci minha senha':'Voltar para o login';
+ $('#auSub').textContent={login:'Digite sua senha.',reset:'Digite seu e-mail. Vamos mandar um link para você criar uma nova senha.',newpass:'Crie a sua senha, com pelo menos 8 caracteres.'}[m];
+ $('#auForgot').hidden=true;$('#auForgot').textContent=m==='login'?'Esqueci minha senha':'Voltar para o login';
  const er=$('#auErr');er.textContent=err||'';er.hidden=!err}
 $('#auForgot').onclick=()=>authMode(auMode==='login'?'reset':'login');
 $('#authForm').addEventListener('submit',async e=>{e.preventDefault();$('#auErr').hidden=true;const go=$('#auGo');go.disabled=true;
  try{
-  if(auMode==='login'){const{error}=await sb.auth.signInWithPassword({email:$('#auEmail').value.trim(),password:$('#auPass').value});if(error)throw error;$('#auPass').value='';await afterLogin()}
+  if(auMode==='login'){const pw=$('#auPass').value;let error=new Error('Invalid login');for(const u of ['diogo','leandro']){({error}=await sb.auth.signInWithPassword({email:userMail(u),password:pw}));if(!error)break}if(error)throw error;$('#auPass').value='';await afterLogin()}
   else if(auMode==='reset'){const{error}=await sb.auth.resetPasswordForEmail($('#auEmail').value.trim(),{redirectTo:location.origin+location.pathname});if(error)throw error;authMode('login');toast('Se o e-mail tiver conta, chega um link para criar uma nova senha.')}
   else{const p=$('#auNew').value;if(p.length<8)throw new Error('short');const{error}=await sb.auth.updateUser({password:p});if(error)throw error;$('#auNew').value='';toast('Senha criada.');await afterLogin()}
  }catch(err){authMode(auMode,msgErr(err))}finally{go.disabled=false}});
 async function afterLogin(){const{data:{user}}=await sb.auth.getUser();if(!user){authMode('login');return}uid=user.id;
  const{data:pf,error}=await sb.from('perfis').select('papel,nome').eq('user_id',uid).maybeSingle();
  if(error||!pf){await sb.auth.signOut();authMode('login',error?msgErr(error):'Esta conta ainda não foi liberada para o diário.');return}
- role=pf.papel;$('#auth').hidden=true;$('#acct').hidden=false;$('#acctMail').textContent=user.email||'';
+ role=pf.papel;$('#auth').hidden=true;$('#acct').hidden=false;$('#acctMail').textContent=(user.email||'').replace('@diario-trader.app','');
  if(role==='terapeuta'){ro=true;document.body.classList.add('ro');$('#acctNote').textContent='Você vê os registros só para leitura.';
   const{data:ps}=await sb.from('perfis').select('user_id,nome').eq('papel','paciente').order('nome');patients=ps||[];
   $('#ptSel').innerHTML=patients.map(p=>`<option value="${esc(p.user_id)}">${esc(p.nome||'Paciente')}</option>`).join('');$('#roBar').hidden=false;
